@@ -26,7 +26,11 @@ def main():
     inputs, target, group, split, materials = dataset()
     with np.load(OUT/'dataset.npz', allow_pickle=False) as z:
         for name, values in [('inputs', inputs), ('target', target), ('group', group), ('split', split), ('materials', materials)]:
-            np.testing.assert_array_equal(z[name], values)
+            if values.dtype.kind == 'f':
+                # Platform exp/expm1 implementations can differ in the last bits.
+                np.testing.assert_allclose(z[name], values, rtol=1e-13, atol=1e-14)
+            else:
+                np.testing.assert_array_equal(z[name], values)
     for a in range(3):
         for b in range(a):
             assert not set(group[split == a]) & set(group[split == b])
@@ -72,7 +76,7 @@ def main():
     assert len(rows) == len(expected) == len(actual) == meta['inverse_fits'] == 720
     with np.load(OUT/'measurements.npz', allow_pickle=False) as z:
         noise = np.random.default_rng(meta['noise_seed']).normal(size=z['standard_noise'].shape)
-        np.testing.assert_array_equal(z['standard_noise'], noise)
+        np.testing.assert_allclose(z['standard_noise'], noise, rtol=1e-14, atol=1e-14)
         for i, sigma in enumerate(meta['noise_levels']):
             for key, sensors in layouts.items():
                 x, t = observations(sensors)
