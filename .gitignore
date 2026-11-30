@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+~$*.docx
+.DS_Store
+Thumbs.db
